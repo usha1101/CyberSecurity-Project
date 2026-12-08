@@ -110,7 +110,15 @@ cybersecurity/
 │   ├── toctou_race.py        # Race condition & broken state invariant
 │   ├── unsafe_deserialization.py # Remote code execution via pickle.loads (CWE-502)
 │   ├── sql_injection_logic.py# SQL injection & auth bypass (CWE-89)
-│   └── mass_assignment.py    # Object state pollution & privilege escalation (CWE-915)
+│   ├── mass_assignment.py    # Object state pollution & privilege escalation (CWE-915)
+│   └── vulnerable_sample.py  # Multi-flaw benchmark sample
+│
+├── frontend/                 # Web UI & Node.js proxy server
+│   ├── .env.example          # Frontend server & proxy configuration template
+│   ├── index.html            # ZeroGuard interactive security scanner UI
+│   ├── app.js / api.js / config.js / styles.css
+│   ├── server.js             # Static server + /api reverse proxy (port 3000)
+│   └── package.json
 │
 └── tests/                    # Complete automated test suite
     ├── test_api.py           # Endpoint integration tests
@@ -123,28 +131,50 @@ cybersecurity/
 
 ## ⚡ Quickstart
 
-### 1. Configure Environment
-Copy `.env.example` to `.env`:
+### 1. Install Backend Dependencies
+```bash
+python -m venv .venv
+# Windows: .\.venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 2. Configure Environment Variables
+Copy the backend `.env.example` (and optionally `frontend/.env.example`) to `.env`:
 ```bash
 cp .env.example .env
 ```
-Add your free API key for Groq or Gemini (optional; engine runs out of the box with built-in heuristic analyzer):
+Add your free API key for Groq or Gemini (optional; the engine runs out of the box with its built-in heuristic analyzer when no key is configured):
 ```env
 LLM_PROVIDER=groq
 GROQ_API_KEY=gsk_your_groq_api_key_here
 ```
 
-### 2. Run the ASGI Server
+### 3. Run the FastAPI Backend Server
 ```bash
 python run.py
 ```
-The server will start on `http://localhost:8000`.  
+The API server starts on `http://localhost:8000`:
 - **Interactive Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
 - **ReDoc Documentation:** [http://localhost:8000/redoc](http://localhost:8000/redoc)
 
-### 3. Run Automated Tests
+### 4. Run the Frontend Web UI (Optional)
+In a separate terminal (requires Node.js):
 ```bash
-python -m pytest -p no:cacheprovider -v
+cd frontend
+cp .env.example .env
+npm start
+```
+Open `http://localhost:3000` in your browser.
+
+### 5. Run Automated Tests
+```bash
+python -m pytest -p no:cacheprovider -q
+```
+
+**Verified Test Output:**
+```text
+24 passed in 29.74s
 ```
 
 ---
@@ -319,4 +349,11 @@ Returns real-time status of configured free-tier LLMs:
 3. **Verified Self-Healing:** Generates standardized unified diffs (`--- a/ +++ b/`) that are tested in-memory with Python AST parsing and sink neutralization checks.
 4. **Standard CVSS v3.1 Scoring:** Full mathematical implementation of FIRST.org's CVSS v3.1 vector calculation equations.
 5. **Production-Ready FastAPI:** Asyncio non-blocking architecture, Pydantic v2 typing, CORS configured for modern frontends.
+
+---
+
+## Author
+
+**Ushashree M** — Computer Science & Engineering, REVA University  
+GitHub: [@usha1101](https://github.com/usha1101)
 
